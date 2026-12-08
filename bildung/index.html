@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Software für Schulen und Nachhilfe, aus Bülach | synecto gmbh</title>
+  <meta name="description" content="Anmeldungen, Berichte, Einsätze, Rechnungen: Jonas Truffer-Wittwer, synecto gmbh in Bülach, lernt Ihren Bildungsbetrieb kennen und findet heraus, was davon Software übernehmen kann. KI-Workshop für CHF 1'200 oder Prototyp nach fünf Arbeitstagen, zum Fixpreis.">
+  <link rel="canonical" href="https://synecto.ch/bildung">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://synecto.ch/bildung">
+  <meta property="og:title" content="Anmeldungen, Berichte, Einsätze, Rechnungen. Ich finde heraus, was davon Software übernehmen kann.">
+  <meta property="og:description" content="Für Schulen, Nachhilfe und Bildungsanbieter. Jonas Truffer-Wittwer, synecto gmbh, Bülach. Erste Version nach fünf Arbeitstagen, zum Fixpreis.">
+  <meta property="og:image" content="https://synecto.ch/img/og.jpg">
+  <meta property="og:locale" content="de_CH">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    /* /bildung only: a longer h1 than the homepage, the calculator as an ESR slip */
+    .hero h1 { font-size: clamp(2.3rem, 0.9rem + 4.6vw, 5rem); max-width: 17em; }
+    .sheet-more { margin-top: clamp(1.5rem, 3vw, 2.25rem); max-width: 44rem; color: var(--ink); }
+    .sheet-more a { font-weight: 700; white-space: nowrap; }
+
+    .calc-section { padding-block: var(--section); scroll-margin-top: 1rem; }
+    .calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.5rem clamp(2rem, 6vw, 6rem); align-items: start; }
+    .calc-intro p { margin-top: 1.25rem; max-width: 30rem; }
+    .calc-intro .calc-example { font-size: 1.2rem; color: var(--ink); }
+    .calc { border-top: 3px solid var(--ink); padding-top: 1rem; }
+    .calc-task { display: block; }
+    .calc-task:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .calc-task textarea {
+      display: block; width: 100%; resize: none; overflow: hidden; border: 0; background: transparent;
+      font: 700 clamp(1.15rem, 1rem + 0.5vw, 1.4rem)/1.4 var(--sans); color: var(--ink);
+    }
+    .calc-task textarea:focus { outline: none; }
+    .calc-rows { margin-top: 1.25rem; }
+    .calc-row { display: grid; grid-template-columns: 1.5rem 9rem minmax(0, 1fr); gap: 0 1rem; align-items: center; padding-block: 0.3rem; }
+    .calc-row .op { font-family: var(--mono); font-size: 1.4rem; color: var(--muted); text-align: center; }
+    .calc-row .num, .calc-row input { font-family: var(--mono); font-weight: 600; font-size: 1.6rem; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .calc-row .num { padding-inline: 0 0.75rem; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+    .calc-row input { width: 100%; min-height: 3.25rem; padding: 0 0.75rem; border: 1px solid var(--esr-line); border-radius: 0; background: var(--white); }
+    .calc-row input:focus { outline: 2px solid var(--ink); outline-offset: 0; }
+    .calc-row .unit { color: var(--muted); font-size: 1rem; line-height: 1.3; }
+    .rates { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0 0 calc(2.5rem); padding-left: 0; }
+    .rates button {
+      min-height: 2.75rem; padding: 0 1rem; cursor: pointer; border-radius: 0;
+      font: 600 0.95rem var(--sans); color: var(--ink); background: var(--white); border: 1px solid var(--ink);
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+    .rates button:hover { background: var(--ground); }
+    .rates button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+    .calc-sum { margin-top: 1.25rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+    .calc-sum-label { display: block; font-size: 0.95rem; font-weight: 700; color: var(--ink); margin-bottom: 0.6rem; }
+    .calc-sum-label span { font-weight: 400; color: var(--muted); }
+    .calc-sum .betrag { flex-wrap: wrap; }
+    .betrag-long .cells span { font-size: 1.35rem; }
+    .calc-send { margin-top: 1.75rem; }
+    .send-note { margin-top: 0.75rem; font-size: 0.95rem; color: var(--muted); max-width: 30rem; }
+    @media (prefers-reduced-motion: no-preference) {
+      .total.tick .cells { animation: tick 260ms var(--ease-out); }
+      @keyframes tick { from { opacity: 0.35; transform: translateY(4px); } }
+    }
+    .contact .byline { margin-top: 2rem; }
+
+    @media (max-width: 60rem) {
+      .calc-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 40rem) {
+      .calc-row { grid-template-columns: 1.1rem 7rem minmax(0, 1fr); gap: 0 0.75rem; }
+      .calc-row .num, .calc-row input { font-size: 1.35rem; }
+      .rates { margin-left: 1.85rem; }
+      .calc-row .unit { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a href="/" aria-label="synecto gmbh, Startseite"><img class="logo" src="/logo.svg" alt="synecto" width="86" height="26"></a>
+      <nav class="head-nav" aria-label="Seite">
+        <a href="#rechnen">Rechner</a>
+        <a href="#angebot">Preise</a>
+        <a class="head-cta" href="#kontakt">Einschätzung<span class="wide-only"> anfragen</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <h1 id="hero-title">Anmeldungen, Berichte, Einsätze, Rechnungen. <span class="h1-turn">Ich finde heraus, was davon Software übernehmen kann.</span></h1>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="lead">Ich lerne Ihre Schule kennen wie ein eigener Entwickler im Haus: wie eine Anmeldung hereinkommt, wer die Lehrpersonen einteilt, wie aus Notizen ein Bericht wird. Dann baue ich, was Ihrem Team Arbeit abnimmt.</p>
+            <p class="lead-2">Nach fünf Arbeitstagen probieren Sie die erste Version selbst aus. Zum Fixpreis, und ohne Ergebnis keine Rechnung.</p>
+            <p class="actions">
+              <a class="btn" href="#rechnen">Eigene Aufgabe nachrechnen</a>
+              <a class="text-link" href="#beispiele">Beispiele ansehen</a>
+            </p>
+          </div>
+          <p class="byline">
+            <img src="/img/jonas-wittwer.jpg" alt="" width="56" height="56">
+            <span><strong>Jonas Truffer-Wittwer</strong><br>Softwareentwickler in Bülach. Sie sprechen direkt mit mir.</span>
+          </p>
+
+          <figure class="slip" aria-labelledby="slip-title">
+            <figcaption class="slip-head">
+              <span id="slip-title" class="slip-who">Ein Nachhilfeunternehmen im Raum Zürich</span>
+              <span class="slip-what">Berichte</span>
+            </figcaption>
+            <div class="field field-before">
+              <span class="field-label">Vorher</span>
+              <p>Aus Resultaten und Beobachtungen der Lehrpersonen muss ein Bericht werden, der nach dem Betrieb aussieht.</p>
+            </div>
+            <div class="field field-after">
+              <span class="field-label">Nachher</span>
+              <p>Die Lehrperson füllt ein Formular aus. Der Bericht entsteht daraus als Word-Dokument im Auftritt des Betriebs.</p>
+            </div>
+            <p class="slip-foot"><span class="stand">gebaut</span><a href="#beispiele">Weitere Beispiele</a></p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vorher / Nachher -->
+    <section class="sheet-section" id="beispiele" aria-labelledby="sheet-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2 id="sheet-title">Vorher von Hand. Heute von selbst.</h2>
+          <p>Sie brauchen kein Pflichtenheft. Sie zeigen mir, wie die Arbeit heute läuft.</p>
+        </div>
+
+        <div class="sheet">
+          <div class="group">
+            <div class="group-head">
+              <h3>Ein Nachhilfeunternehmen im Raum Zürich</h3>
+              <p>Zuerst habe ich mit der Leitung alle Kernabläufe aufgezeichnet, dann zusammengelegt, dann automatisiert. Heute betreue ich den Betrieb laufend.</p>
+            </div>
+            <div class="row">
+              <p class="row-what">Neue Anmeldungen<span class="stand">läuft</span></p>
+              <div class="field field-before"><span class="field-label">Vorher</span><p>Eine Anmeldung kommt über das Online-Formular. Jemand tippt sie von Hand in die Buchhaltung.</p></div>
+              <div class="field field-after"><span class="field-label">Nachher</span><p>Die Anmeldung landet von selbst in Bexio. Niemand tippt sie mehr ab.</p></div>
+            </div>
+          </div>
+        </div>
+        <p class="sheet-more">Wie schnell es geht, zeigt ein Betrieb aus Bülach: Bei der miniwerk GmbH kamen am 30. Oktober die Texte der Inhaberin, am nächsten Tag lief die erste Shop-Demo. <a href="/#miniwerk">Das Protokoll ansehen</a></p>
+      </div>
+    </section>
+
+    <!-- Rechner -->
+    <section class="calc-section" id="rechnen" aria-labelledby="calc-title">
+      <div class="wrap calc-grid">
+        <div class="calc-intro">
+          <h2 id="calc-title">Was kostet Sie eine einzige Aufgabe?</h2>
+          <p class="calc-example">Zum Beispiel: Jede Anmeldung wird von Hand aus dem Formular in die Buchhaltung übertragen. Acht Minuten pro Mal fallen kaum auf. Aufs Jahr gerechnet schon.</p>
+          <p>Ändern Sie die Zahlen in den umrandeten Feldern und rechnen Sie Ihre eigene Aufgabe nach. Die Franken pro Stunde sind die Lohnkosten der Person, die es heute erledigt.</p>
+        </div>
+
+        <div>
+          <form class="calc" id="calc" aria-label="Rechner: Kosten einer Aufgabe pro Jahr">
+            <label class="field field-before calc-task"><span class="field-label">Aufgabe</span><textarea id="task" name="task" rows="1" maxlength="80" autocomplete="off">Anmeldungen in die Buchhaltung übertragen</textarea></label>
+            <div class="calc-rows">
+              <div class="calc-row">
+                <span class="op" aria-hidden="true"></span>
+                <input id="count" name="count" value="600" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Wie oft pro Jahr">
+                <span class="unit">Mal pro Jahr</span>
+              </div>
+              <div class="calc-row">
+                <span class="op" aria-hidden="true">×</span>
+                <input id="minutes" name="minutes" value="8" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Minuten pro Mal">
+                <span class="unit">Minuten pro Mal</span>
+              </div>
+              <div class="calc-row">
+                <span class="op" aria-hidden="true">=</span>
+                <span class="num" id="hours">80</span>
+                <span class="unit">Stunden pro Jahr</span>
+              </div>
+              <div class="calc-row">
+                <span class="op" aria-hidden="true">×</span>
+                <input id="rate" name="rate" value="70" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Franken pro Stunde">
+                <span class="unit">Franken pro Stunde</span>
+              </div>
+              <div class="rates" role="group" aria-label="Wer erledigt die Aufgabe?">
+                <button type="button" data-rate="70" aria-pressed="true">Administration</button>
+                <button type="button" data-rate="180" aria-pressed="false">Geschäftsleitung</button>
+              </div>
+            </div>
+            <div class="calc-sum">
+              <span class="calc-sum-label">Betrag pro Jahr <span>für eine einzige Aufgabe</span></span>
+              <output class="total" id="total" for="count minutes rate" aria-live="polite"><span class="sr" id="total-value">CHF 5'600</span><span class="betrag" id="total-slip" aria-hidden="true"><span class="cur">CHF</span><span class="cells" id="total-cells"><span>5</span><span>6</span><span>0</span><span>0</span><span class="rp">0</span><span>0</span></span></span></output>
+            </div>
+          </form>
+          <p class="calc-send"><a class="btn" id="send" href="mailto:jonas@synecto.ch?subject=Admin-Kostencheck">Ergebnis an Jonas schicken</a></p>
+          <p class="send-note">Öffnet Ihr E-Mail-Programm mit Ihren Zahlen. Innert zwei Arbeitstagen erhalten Sie meine Einschätzung, kostenlos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Angebot -->
+    <section class="offer" id="angebot" aria-labelledby="offer-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2 id="offer-title">Nach einem halben Tag wissen Sie es in Franken.</h2>
+          <p>Sie kennen den Preis, bevor ich anfange. Code, Zugänge und Daten gehören Ihnen, und alles ist so dokumentiert, dass ein anderer Entwickler übernehmen könnte.</p>
+        </div>
+
+        <ol class="ledger">
+          <li class="item item-main">
+            <div class="item-text">
+              <h3>KI-Workshop mit Ihrem Admin-Team</h3>
+              <p>Ein halber Tag bei Ihnen vor Ort. Ihr Team sammelt, was sich wiederholt, was nervt und wo Fehler passieren, und bewertet es mit den eigenen Zahlen. Innert zwei Arbeitstagen erhalten Sie die Liste dieser Aufgaben, nach Wert geordnet. Bestellen Sie innert 30 Tagen die erste davon, rechne ich den Workshop voll an.</p>
+            </div>
+            <p class="amount">
+              <span class="price">CHF 1'200</span>
+              <span class="amount-note">Fixpreis</span>
+            </p>
+          </li>
+
+          <li class="item">
+            <div class="item-text">
+              <h3>Oder direkt: Prototyp in einer Woche</h3>
+              <p>Sie wissen schon, was Sie aufhält? Nach fünf Arbeitstagen läuft eine erste Version im Browser, dazu eine Fixpreis-Offerte für die ganze Lösung. Bestellen Sie diese innert 30 Tagen, rechne ich die CHF 2'400 voll an. Nichts zum Ausprobieren, keine Rechnung.</p>
+            </div>
+            <p class="amount">
+              <span class="price price-sm">CHF 2'400</span>
+            </p>
+          </li>
+
+          <li class="item">
+            <div class="item-text">
+              <h3>Einschätzung</h3>
+              <p>Schriftlich, innert zwei Arbeitstagen, aus Ihren Antworten auf vier Fragen oder aus dem Ergebnis des Rechners.</p>
+            </div>
+            <p class="amount amount-free">kostenlos</p>
+          </li>
+        </ol>
+        <p class="promise">Bringt nach Ihren eigenen Zahlen keine Aufgabe mehr als CHF 1'200 im Jahr? <strong>Dann gibt es keine Rechnung.</strong></p>
+      </div>
+    </section>
+
+    <!-- Kontakt -->
+    <section class="contact" id="kontakt" aria-labelledby="contact-title">
+      <div class="wrap">
+        <div class="contact-intro">
+          <h2 id="contact-title">Beschreiben Sie in ein paar Sätzen, was Sie aufhält.</h2>
+          <p>Innert zwei Arbeitstagen erhalten Sie eine schriftliche Einschätzung, wie ich es lösen würde. Kostenlos. Vier Fragen genügen, oder Sie schicken mir das Ergebnis aus dem <a href="#rechnen">Rechner</a>.</p>
+          <p class="byline">
+            <img src="/img/jonas-wittwer.jpg" alt="" width="56" height="56">
+            <span><strong>Jonas Truffer-Wittwer</strong><br>Ich arbeite allein und nehme höchstens zwei neue Betriebe pro Monat an.</span>
+          </p>
+        </div>
+        <div class="form">
+          <ol class="questions-plain">
+            <li>Worum geht es?</li>
+            <li>Was läuft heute nicht gut?</li>
+            <li>Wie oft kommt das vor?</li>
+            <li>Welche Programme nutzen Sie heute?</li>
+          </ol>
+          <p class="form-actions">
+            <a class="btn btn-big" href="mailto:jonas@synecto.ch?subject=Einsch%C3%A4tzung%20f%C3%BCr%20meinen%20Betrieb&amp;body=Worum%20geht%20es%3F%0A%0A%0AWas%20l%C3%A4uft%20heute%20nicht%20gut%3F%0A%0A%0AWie%20oft%20kommt%20das%20vor%3F%0A%0A%0AWelche%20Programme%20nutzen%20Sie%20heute%3F%0A%0A">E-Mail mit den vier Fragen öffnen</a>
+            <span class="form-alt">Die Fragen stehen schon in der E-Mail.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="foot-main">
+        <img class="foot-logo" src="/logo.svg" alt="synecto" width="86" height="26">
+        <p>synecto gmbh<br>Gerbegasse 8, 8180 Bülach<br><a href="mailto:jonas@synecto.ch">jonas@synecto.ch</a></p>
+      </div>
+      <nav class="foot-nav" aria-label="Weitere Seiten">
+        <a href="/kmu">Für KMU</a>
+        <a href="/bildung">Für Schulen und Bildungsanbieter</a>
+        <a href="/teams">Für Softwareteams</a>
+      </nav>
+      <nav class="foot-legal" aria-label="Rechtliches">
+        <span>© 2026 synecto gmbh</span>
+        <a href="/impressum.html">Impressum</a>
+        <a href="/datenschutz.html">Datenschutz</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const swiss = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+      // Accept "1'000", "1 000" or "1.000": keep digits only
+      const read = (el) => Number(el.value.replace(/\D/g, "")) || 0;
+      const inputs = ["count", "minutes", "rate"].map($);
+      let last = "";
+
+      // The amount as ESR boxes: one cell per franc digit, then two rappen cells
+      function cells(n) {
+        const digits = String(Math.round(n)).split("");
+        $("total-cells").innerHTML = digits.map((d) => "<span>" + d + "</span>").join("") + '<span class="rp">0</span><span>0</span>';
+        $("total-slip").classList.toggle("betrag-long", digits.length > 6);
+      }
+
+      function update() {
+        const [count, minutes, rate] = inputs.map(read);
+        const task = $("task").value.replace(/\s+/g, " ").trim() || "Meine Aufgabe";
+        const hours = (count * minutes) / 60;
+        const total = "CHF " + swiss(hours * rate);
+
+        $("hours").textContent = swiss(hours);
+        if (total !== last) {
+          $("total-value").textContent = total;
+          cells(hours * rate);
+          $("total").classList.remove("tick");
+          void $("total").offsetWidth;
+          if (last) $("total").classList.add("tick");
+          last = total;
+        }
+        document.querySelectorAll(".rates button").forEach((b) => {
+          b.setAttribute("aria-pressed", String(Number(b.dataset.rate) === rate));
+        });
+
+        const body = [
+          "Guten Tag Herr Truffer-Wittwer",
+          "",
+          "Aufgabe: " + task,
+          count + " Mal pro Jahr, je " + minutes + " Minuten, CHF " + rate + " pro Stunde",
+          "Ergebnis: " + total + " pro Jahr",
+          "",
+          "Lässt sich das automatisieren?",
+          "",
+          "Freundliche Grüsse",
+          ""
+        ].join("\n");
+        $("send").href = "mailto:jonas@synecto.ch?subject=" + encodeURIComponent("Admin-Kostencheck: " + task) + "&body=" + encodeURIComponent(body);
+      }
+
+      // The task field wraps instead of cutting off long text; Enter does not add a line break
+      const fit = () => { const t = $("task"); t.style.height = "auto"; t.style.height = t.scrollHeight + t.offsetHeight - t.clientHeight + "px"; };
+      $("task").addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+      $("task").addEventListener("input", fit);
+      window.addEventListener("resize", fit);
+      fit();
+
+      $("calc").addEventListener("input", update);
+      $("calc").addEventListener("submit", (e) => e.preventDefault());
+      document.querySelectorAll(".rates button").forEach((b) => {
+        b.addEventListener("click", () => { $("rate").value = b.dataset.rate; update(); });
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
